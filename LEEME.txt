@@ -1,0 +1,157 @@
+# CIN · Sistema Integral de Coordinación Educativa
+
+> Renombrado y restructurado a partir de NexusEdu v2.0.
+> Compatible con los lineamientos del Ministerio de Educación Nacional de Colombia.
+
+## Credenciales de acceso (anótalas en lugar seguro)
+
+| Rol             | Usuario       | Contraseña              |
+|-----------------|---------------|--------------------------|
+| Administrador   | admin         | admin123                 |
+| Coordinador     | coordemo      | NexusCoordinador2026     |
+| Psicólogo       | psicdemo      | NexusPsicologo2026       |
+| Docente         | 1050958042    | NexusDocente2026         |
+| Estudiante      | estudemo      | NexusEstudiante2026      |
+| Estudiante 2    | estudemo2     | NexusEstudiante2026      |
+
+> ⚠️ **CAMBIA ESTAS CONTRASEÑAS** la primera vez que entres.
+
+## Cambios principales vs. versión anterior
+
+### Renombrado
+- La aplicación ahora se llama **CIN** (antes NexusEdu).
+- El nombre de la base de datos pasó de `nexusedu` a `cin`.
+- El archivo SQL se renombró a `cin.sql`.
+- La sesión de PHP se llama `cin_session`.
+- Todos los títulos, login y branding se actualizaron a CIN.
+
+### Módulos eliminados (todo lo relacionado con notas y boletines)
+- ~~Registro de notas~~ → eliminado.
+- ~~Boletines~~ → eliminado.
+- ~~Actividades de evaluación calificadas~~ → eliminado.
+- ~~Planes de recuperación con notas~~ → eliminado.
+- ~~Escalas de valoración numéricas (SIEE)~~ → eliminado.
+- En el menú del docente y del estudiante se quitaron también los accesos a boletines y notas.
+
+### Estudiante: acceso solo a ExamView
+- El estudiante únicamente puede: **Tomar examen** y ver **Mis resultados**.
+- Se eliminó el dashboard de boletines y notas del estudiante.
+
+### Nuevos módulos (menú "Planeación Pedagógica")
+Ubicados en `admin/coordinacion/` y `docente/coordinacion/`:
+
+1. **Parcelador Docente** (`parcelador_doc.php`)
+   - Planeación por docente, área, grado, asignatura y período.
+   - Registro de temas, objetivos, competencias, actividades, recursos y evidencias.
+   - Estado: Pendiente / Entregado / Revisado / Requiere Ajustes.
+   - Observaciones de coordinación y modal de revisión.
+
+2. **Citaciones a Padres** (`citaciones_padres.php`)
+   - Registro de estudiante, acudiente, motivo, fecha, responsable.
+   - Tipo: Académico / Disciplinario / Convivencial / Otros.
+   - Constancia de envío, asistencia, compromisos y seguimiento.
+
+3. **Actas de Compromisos** (`actas_compromisos.php`)
+   - Acta derivada de una citación, con plazos, firmas y estado (Vigente / Cumplido / Incumplido / Anulado).
+
+4. **Planes de Mejoramiento** (`planes_mejoramiento.php`)
+   - Sin administración de notas.
+   - Identificación de dificultades por estudiante, área o competencia.
+   - Objetivo, actividades, recursos, responsables, plazos, evidencias, acuerdos con acudiente.
+   - Estado: Formulado / En Ejecución / Cumplido / Requiere Seguimiento.
+
+5. **Actas de Visita y Acompañamiento** (`actas_visita.php`)
+   - Visitas de coordinación a clases o revisión de planeaciones.
+   - Propósito, aspectos observados, fortalezas, oportunidades de mejora, recomendaciones, compromisos.
+   - Fecha de próxima revisión y constancia del docente.
+
+6. **Panel de Control de Coordinación** (`panel_control.php`)
+   - Métricas consolidadas: parceladores pendientes, citaciones sin atender, compromisos vencidos, planes de mejoramiento activos, visitas del mes, próximas visitas.
+   - Tabla parceladores por docente (estado).
+   - Citaciones recientes y próximas visitas programadas.
+   - Exportación a CSV (compatible Excel).
+
+### Mejoras en Gestión de Estudiantes
+- Formulario simplificado para **crear estudiante** con datos básicos (nombres, apellidos, tipo y número de documento, email) **+ datos del acudiente** (nombres, apellidos, parentesco, celular, email).
+- Al guardar, automáticamente:
+  1. Crea el acudiente en la tabla `acudientes`.
+  2. Crea el estudiante en `estudiantes` con código automático.
+  3. Vincula el estudiante con su acudiente (principal).
+  4. Crea el **usuario con rol Estudiante** (usuario = número de documento, contraseña inicial `CIN<year>!`).
+- Listar estudiantes con filtros por **sede, grado, curso y búsqueda libre**.
+
+### Módulo de Inclusión (PIAR) corregido
+- Se corrigieron los permisos: ahora pueden acceder Admin, Psicólogo y Coordinador (antes solo Admin).
+- Se corrigió el bug de nombres de tabla: `ppiar_*` → `piar_*` (el guardado estaba fallando).
+- Enlaces corregidos en los botones "Volver".
+- Compatible con los Anexos 1, 2 y 3 del Decreto 1421 de 2017 del MEN Colombia.
+
+### Excel de muestra para banco de preguntas ExamView
+- Archivo: `admin/examview/plantilla_banco_preguntas.xlsx`
+- 4 hojas: **Instrucciones**, **Banco de Preguntas** (con 12 ejemplos), **IDs - Áreas**, **IDs - Grados**.
+- Accesible desde el módulo **ExamView > Importar Preguntas** (botón "Descargar plantilla Excel").
+- Se amplió el importador para soportar `.xlsx` además de CSV/JSON/XML (requiere PhpSpreadsheet; si no está disponible en el hosting, usa el CSV que también se genera desde Excel).
+
+### Rediseño visual elegante
+- Login rediseñado con panel branding lateral, gradiente rojo institucional + acentos dorados.
+- Landing page (index.php) con hero, features y CTA.
+- Dashboards rediseñados (Admin, Coordinador, Docente, Psicólogo, Estudiante) con tarjetas, badges y look moderno, manteniendo **colores institucionales** (#C8102E + #F5C518 + #00338D).
+
+## Instalación rápida
+
+1. Para uso local: instala XAMPP, copia esta carpeta a `C:\xampp\htdocs\cin`, importa `cin.sql` en phpMyAdmin, copia `.env.example` a `.env` (ya viene con `DB_NAME=cin`) y abre `http://localhost/cin/`.
+2. Para hosting: sube esta carpeta a `public_html` en cPanel, crea la base de datos `cin` (o el nombre que prefieras y ajusta `.env`), importa `cin.sql`, edita `.env` con los datos del hosting.
+
+## Roles disponibles (5)
+
+- **Administrador**: acceso total al sistema.
+- **Coordinador**: gestión académica, docentes, estudiantes, y los 5 nuevos módulos de coordinación.
+- **Psicólogo**: orientación escolar, PIAR, historia clínica.
+- **Docente**: parcelador, clases, diario, citaciones a padres, ExamView, PIAR.
+- **Estudiante**: solo toma exámenes y ve sus resultados (ExamView).
+
+## Estructura
+
+```
+cin/
+├── index.php                  ← Landing elegante
+├── login.php                  ← Login rediseñado
+├── admin_dashboard.php        ← Panel administrador
+├── coordinador_dashboard.php  ← Panel coordinador
+├── docente_dashboard.php      ← Panel docente
+├── psicologo_dashboard.php    ← Panel psicólogo
+├── estudiante_dashboard.php   ← Panel estudiante (solo ExamView)
+├── bootstrap.php              ← Inicialización segura
+├── config/database.php        ← Conexión PDO singleton
+├── cin.sql                    ← Base de datos (renombrada y con tablas nuevas)
+├── .env.example               ← Plantilla de configuración
+├── admin/
+│   ├── academica/             ← Parcelador, clases, diario, plan de estudios, horarios
+│   ├── coordinacion/          ← 5 nuevos módulos (parcelador_doc, citaciones_padres, actas_compromisos, planes_mejoramiento, actas_visita, panel_control)
+│   ├── estudiantes/           ← Gestión con auto-creación de usuario
+│   ├── docentes/              ← Lista, carga académica, directores de grupo
+│   ├── examview/              ← Banco de preguntas, exámenes, plantilla_banco_preguntas.xlsx
+│   ├── psicologia/piar/       ← Anexos 1/2/3 del MEN Colombia (Decreto 1421/2017)
+│   ├── configuracion/         ← Sedes, jornadas, grados, áreas, etc.
+│   ├── usuarios/              ← Usuarios y roles
+│   └── informes/              ← Estadísticas de psicología
+├── docente/
+│   ├── academica/             ← Parcelador, clases, diario, plan de estudios, horarios
+│   ├── coordinacion/          ← Citaciones a padres, actas de compromisos (acceso docente)
+│   ├── estudiantes/           ← Listar y grupos
+│   ├── piar/                  ← Anexo 2 y 3, lista y seguimiento PIAR
+│   └── psicologia/            ← Remisiones y reportes
+├── estudiante/
+│   ├── tomar_examen.php
+│   └── mis_resultados.php
+└── psicologo/                 ← Agenda, remisiones, historia clínica, PIAR
+```
+
+## Soporte
+
+Lee este archivo LEEME.txt para instrucciones detalladas.
+Si necesitas soporte adicional, contacta al desarrollador.
+
+---
+
+**CIN** · Octubre 2026

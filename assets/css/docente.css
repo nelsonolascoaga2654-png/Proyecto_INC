@@ -1,0 +1,204 @@
+/* Estilos específicos para Docente */
+.docente-dashboard {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+/* Tarjetas de carga académica */
+.carga-card {
+    background: white;
+    border-radius: 12px;
+    border-left: 5px solid var(--primary-color);
+    transition: all 0.3s ease;
+    margin-bottom: 1rem;
+}
+
+.carga-card:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.carga-card .card-body {
+    padding: 1.25rem;
+}
+
+/* Actividades evaluativas */
+.actividad-item {
+    border-left: 4px solid var(--info-color);
+    background: white;
+    margin-bottom: 0.5rem;
+    border-radius: 0 8px 8px 0;
+    transition: all 0.3s ease;
+}
+
+.actividad-item:hover {
+    border-left-color: var(--primary-color);
+    background-color: #f8f9fa;
+}
+
+.actividad-item.urgente {
+    border-left-color: var(--danger-color);
+    background-color: #fff5f5;
+}
+
+/* Panel de calificaciones */
+.calificacion-table th {
+    background-color: var(--secondary-color);
+    color: white;
+    border: none;
+    padding: 1rem;
+}
+
+.calificacion-table td {
+    vertical-align: middle;
+    padding: 0.75rem;
+}
+
+.nota-cell {
+    font-weight: bold;
+    text-align: center;
+    min-width: 80px;
+}
+
+.nota-baja { color: var(--danger-color); }
+.nota-media { color: var(--warning-color); }
+.nota-alta { color: var(--success-color); }
+
+/* Diario de campo */
+.diario-entry {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--info-color);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.diario-entry.fecha-importante {
+    border-left-color: var(--warning-color);
+    background-color: #fffaf0;
+}
+
+.diario-fecha {
+    font-weight: bold;
+    color: var(--secondary-color);
+    margin-bottom: 0.5rem;
+}
+
+/* Parcelador */
+.parcelador-semana {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.dia-clase {
+    border-left: 4px solid var(--success-color);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background-color: #f8fff8;
+}
+
+.dia-clase.sin-clase {
+    border-left-color: #6c757d;
+    background-color: #f8f9fa;
+    opacity: 0.7;
+}
+
+/* Botones de acción docente */
+.btn-docente {
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.btn-evaluacion {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+}
+
+.btn-evaluacion:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn-planeacion {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    border: none;
+}
+
+.btn-planeacion:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+}
+
+/* Estadísticas rápidas */
+.stats-docente {
+    text-align: center;
+    padding: 1rem;
+}
+
+.stats-docente .number {
+    font-size: 2rem;
+    font-weight: bold;
+    display: block;
+    color: var(--primary-color);
+}
+
+.stats-docente .label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: #6c757d;
+    letter-spacing: 1px;
+}
+
+/* Horario docente */
+.horario-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+}
+
+.horario-hora {
+    background: var(--secondary-color);
+    color: white;
+    padding: 0.5rem;
+    text-align: center;
+    font-weight: bold;
+}
+
+.horario-clase {
+    background: var(--primary-color);
+    color: white;
+    padding: 1rem 0.5rem;
+    text-align: center;
+    border-radius: 5px;
+    font-size: 0.8rem;
+}
+
+.horario-libre {
+    background: #e9ecef;
+    padding: 1rem 0.5rem;
+    text-align: center;
+    border-radius: 5px;
+}
+
+/* Responsive para docente */
+@media (max-width: 768px) {
+    .horario-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .stats-docente .number {
+        font-size: 1.5rem;
+    }
+    
+    .btn-docente {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.9rem;
+    }
+}

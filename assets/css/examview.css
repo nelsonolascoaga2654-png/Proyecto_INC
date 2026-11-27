@@ -1,0 +1,422 @@
+/* Estilos específicos para ExamView */
+.examview-dashboard {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Tarjetas específicas de ExamView */
+.examen-card {
+    background: white;
+    border-left: 5px solid #3498db;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    margin-bottom: 1rem;
+}
+
+.examen-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+}
+
+.pregunta-card {
+    background: white;
+    border-left: 5px solid #27ae60;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    margin-bottom: 1rem;
+}
+
+.pregunta-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+}
+
+/* Estados de exámenes */
+.estado-examen {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.8rem;
+}
+
+.estado-borrador {
+    background-color: #f8f9fa;
+    color: #6c757d;
+    border: 1px solid #6c757d;
+}
+
+.estado-programado {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #856404;
+}
+
+.estado-aplicado {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #0c5460;
+}
+
+.estado-calificado {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #155724;
+}
+
+/* Dificultad de preguntas */
+.dificultad-baja {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.dificultad-media {
+    color: #ffc107;
+    font-weight: bold;
+}
+
+.dificultad-alta {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+/* Interfaz de aplicación de examen */
+.examen-container {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.pregunta-actual {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-left: 4px solid #3498db;
+}
+
+.opciones-pregunta .form-check {
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.opciones-pregunta .form-check:hover {
+    background-color: #f8f9fa;
+    border-color: #3498db;
+}
+
+.opciones-pregunta .form-check-input:checked ~ .form-check-label {
+    font-weight: bold;
+    color: #3498db;
+}
+
+/* Barra de progreso del examen */
+.barra-progreso-examen {
+    height: 8px;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 1rem 0;
+}
+
+.barra-progreso-examen .progreso-fill {
+    height: 100%;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+/* Temporizador del examen */
+.temporizador-examen {
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-align: center;
+    padding: 1rem;
+    background: #2c3e50;
+    color: white;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.temporizador-urgente {
+    background: #e74c3c;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+
+/* Navegación de preguntas */
+.navegacion-preguntas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 1rem 0;
+}
+
+.btn-pregunta {
+    width: 40px;
+    height: 40px;
+    border: 2px solid #e9ecef;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    text-decoration: none;
+    color: #495057;
+    transition: all 0.3s ease;
+}
+
+.btn-pregunta:hover {
+    border-color: #3498db;
+    color: #3498db;
+}
+
+.btn-pregunta.actual {
+    background: #3498db;
+    border-color: #3498db;
+    color: white;
+}
+
+.btn-pregunta.contestada {
+    background: #27ae60;
+    border-color: #27ae60;
+    color: white;
+}
+
+.btn-pregunta.marcada {
+    background: #f39c12;
+    border-color: #f39c12;
+    color: white;
+}
+
+/* Resultados y estadísticas */
+.resultado-examen {
+    text-align: center;
+    padding: 2rem;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+}
+
+.puntaje-final {
+    font-size: 3rem;
+    font-weight: bold;
+    margin: 1rem 0;
+}
+
+.puntaje-excelente { color: #27ae60; }
+.puntaje-bueno { color: #3498db; }
+.puntaje-regular { color: #f39c12; }
+.puntaje-bajo { color: #e74c3c; }
+
+/* Gráficos de resultados */
+.grafico-resultados {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* Formularios de ExamView */
+.examview-form {
+    background: white;
+    border-radius: 10px;
+    padding: 2rem;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+}
+
+.form-section-examview {
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.form-section-examview h5 {
+    color: #3498db;
+    margin-bottom: 1rem;
+}
+
+/* Editor de preguntas */
+.editor-pregunta {
+    min-height: 150px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    padding: 1rem;
+    background: #f8f9fa;
+}
+
+.opcion-pregunta {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    background: white;
+}
+
+.opcion-pregunta.correcta {
+    border-color: #27ae60;
+    background-color: #d4edda;
+}
+
+.letra-opcion {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #3498db;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 1rem;
+    flex-shrink: 0;
+}
+
+.letra-opcion.correcta {
+    background: #27ae60;
+}
+
+/* Botones específicos de ExamView */
+.btn-examview {
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.btn-crear-examen {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+}
+
+.btn-crear-examen:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+}
+
+.btn-aplicar-examen {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+}
+
+.btn-aplicar-examen:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+}
+
+.btn-ver-resultados {
+    background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+    color: white;
+}
+
+.btn-ver-resultados:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(155, 89, 182, 0.4);
+}
+
+/* Tarjetas de métricas */
+.metric-card-examview {
+    text-align: center;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.metric-card-examview:hover {
+    transform: translateY(-5px);
+}
+
+.metric-value-examview {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.metric-label-examview {
+    font-size: 0.9rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Formato escáner */
+.formato-escaner {
+    background: white;
+    border: 2px dashed #ccc;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.campo-escaner {
+    border: 1px solid #000;
+    padding: 0.5rem;
+    margin: 0.2rem;
+    display: inline-block;
+    text-align: center;
+}
+
+/* Responsive para ExamView */
+@media (max-width: 768px) {
+    .examen-container {
+        padding: 1rem;
+    }
+    
+    .pregunta-actual {
+        padding: 1rem;
+    }
+    
+    .temporizador-examen {
+        font-size: 1.2rem;
+    }
+    
+    .btn-pregunta {
+        width: 35px;
+        height: 35px;
+        font-size: 0.8rem;
+    }
+    
+    .metric-value-examview {
+        font-size: 2rem;
+    }
+}
+
+/* Modo oscuro para aplicación de examen */
+.modo-examen {
+    background: #1a1a1a;
+    color: #ffffff;
+}
+
+.modo-examen .examen-container {
+    background: #2d2d2d;
+    color: #ffffff;
+}
+
+.modo-examen .pregunta-actual {
+    background: #3d3d3d;
+    border-left-color: #3498db;
+}
+
+.modo-examen .opciones-pregunta .form-check {
+    background: #3d3d3d;
+    border-color: #555;
+    color: #ffffff;
+}
+
+.modo-examen .opciones-pregunta .form-check:hover {
+    background: #4d4d4d;
+    border-color: #3498db;
+}

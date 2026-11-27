@@ -1,0 +1,237 @@
+/* Estilos específicos para Estudiante */
+.estudiante-dashboard {
+    background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+}
+
+/* Tarjeta de perfil estudiante */
+.perfil-estudiante {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.perfil-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    text-align: center;
+}
+
+.perfil-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 4px solid white;
+    margin: 0 auto 1rem;
+    background-color: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: var(--primary-color);
+}
+
+/* Calificaciones visuales */
+.calificacion-circular {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin: 0 auto;
+}
+
+.calificacion-excelente {
+    background: conic-gradient(var(--success-color) 0% 85%, #e9ecef 85% 100%);
+    color: var(--success-color);
+}
+
+.calificacion-buena {
+    background: conic-gradient(var(--info-color) 0% 75%, #e9ecef 75% 100%);
+    color: var(--info-color);
+}
+
+.calificacion-regular {
+    background: conic-gradient(var(--warning-color) 0% 60%, #e9ecef 60% 100%);
+    color: var(--warning-color);
+}
+
+.calificacion-baja {
+    background: conic-gradient(var(--danger-color) 0% 45%, #e9ecef 45% 100%);
+    color: var(--danger-color);
+}
+
+/* Progreso por áreas */
+.progreso-area {
+    margin-bottom: 1rem;
+}
+
+.progreso-area .area-nombre {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--secondary-color);
+}
+
+.progreso-bar {
+    height: 8px;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progreso-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+/* Horario estudiante */
+.horario-estudiante {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.horario-dia {
+    border-bottom: 1px solid #e9ecef;
+    padding: 1rem 0;
+}
+
+.horario-dia:last-child {
+    border-bottom: none;
+}
+
+.hora-clase {
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.materia-clase {
+    font-weight: 600;
+}
+
+/* Actividades pendientes */
+.actividad-pendiente {
+    background: white;
+    border-left: 4px solid var(--warning-color);
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0 8px 8px 0;
+    transition: all 0.3s ease;
+}
+
+.actividad-pendiente:hover {
+    transform: translateX(5px);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+.actividad-pendiente.urgente {
+    border-left-color: var(--danger-color);
+    background-color: #fff5f5;
+}
+
+/* Botones estudiante */
+.btn-estudiante {
+    border-radius: 10px;
+    padding: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: block;
+    text-align: center;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.btn-estudiante:hover {
+    transform: translateY(-3px);
+    text-decoration: none;
+}
+
+.btn-calificaciones {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-calificaciones:hover {
+    border-color: #667eea;
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn-horario {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.btn-horario:hover {
+    border-color: #4facfe;
+    box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+}
+
+.btn-examenes {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    color: white;
+}
+
+.btn-examenes:hover {
+    border-color: #43e97b;
+    box-shadow: 0 5px 15px rgba(67, 233, 123, 0.4);
+}
+
+.btn-perfil {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    color: white;
+}
+
+.btn-perfil:hover {
+    border-color: #fa709a;
+    box-shadow: 0 5px 15px rgba(250, 112, 154, 0.4);
+}
+
+/* Notificaciones estudiante */
+.notificacion-estudiante {
+    background: white;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--info-color);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.notificacion-estudiante.importante {
+    border-left-color: var(--warning-color);
+    background-color: #fffaf0;
+}
+
+.notificacion-estudiante.urgente {
+    border-left-color: var(--danger-color);
+    background-color: #fff5f5;
+}
+
+/* Responsive para estudiante */
+@media (max-width: 768px) {
+    .perfil-header {
+        padding: 1rem;
+    }
+    
+    .perfil-avatar {
+        width: 80px;
+        height: 80px;
+        font-size: 2rem;
+    }
+    
+    .btn-estudiante {
+        padding: 0.75rem;
+        font-size: 0.9rem;
+    }
+    
+    .calificacion-circular {
+        width: 60px;
+        height: 60px;
+        font-size: 1rem;
+    }
+}

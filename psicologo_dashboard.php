@@ -1,0 +1,192 @@
+<?php
+require_once 'bootstrap.php';
+require_once 'config/database.php';
+
+if (!is_logged_in()) { header('Location: index.php'); exit(); }
+require_role('Psicologo');
+
+log_action($_SESSION['user_id'], 'Acceso al dashboard del psicólogo', "IP: " . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+
+$page_title = "Panel del Psicólogo";
+$user_name = htmlspecialchars($_SESSION['user_name'] ?? 'Psicólogo');
+$psicologo_id = (int)($_SESSION['user_id'] ?? 0);
+
+try {
+    $database = Database::getInstance();
+    $db = $database->getConnection();
+    $stats = ['remisiones' => 0, 'historias' => 0, 'seguimientos' => 0, 'piar_activos' => 0];
+    foreach ($stats as $k => $_) {
+        $sql_map = [
+            'remisiones' => "SELECT COUNT(*) as total FROM psicologia_remisiones WHERE psicologo_id = ?",
+            'historias' => "SELECT COUNT(*) as total FROM psicologia_historia_clinica WHERE psicologo_id = ?",
+            'seguimientos' => "SELECT COUNT(*) as total FROM psicologia_seguimiento WHERE psicologo_id = ?",
+            'piar_activos' => "SELECT COUNT(*) as total FROM piar_principal WHERE estado = 'Activo'",
+        ];
+        try { $stmt = $db->prepare($sql_map[$k]); $stmt->execute($k === 'piar_activos' ? [] : [$psicologo_id]); $stats[$k] = (int)$stmt->fetch(PDO::FETCH_ASSOC)['total']; } catch (Exception $e) {}
+    }
+} catch (Exception $e) {
+    $stats = ['remisiones' => 0, 'historias' => 0, 'seguimientos' => 0, 'piar_activos' => 0];
+}
+extract($stats);
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(cin_asset_url('/favicon.ico')); ?>">
+    <link rel="icon" type="image/png" sizes="64x64" href="<?php echo htmlspecialchars(cin_asset_url('/assets/img/cin-favicon.png')); ?>">
+    <title><?php echo $page_title; ?> · CIN</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cin-primary: #C8102E; --cin-primary-dark: #8E0A1E; --cin-primary-soft: rgba(200,16,46,0.08);
+            --cin-gold: #F5C518; --cin-blue: #00338D; --cin-cream: #FFFDF5; --cin-bg: #FAF8F2;
+            --cin-text: #1A1A1A; --cin-muted: #6B7280; --cin-border: #E5E0D5; --cin-card: #FFFFFF;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', 'Segoe UI', sans-serif; background: var(--cin-bg); color: var(--cin-text); }
+        .top-nav { background: linear-gradient(135deg, var(--cin-primary) 0%, var(--cin-primary-dark) 100%); color: #fff; position: sticky; top: 0; z-index: 1030; box-shadow: 0 4px 18px rgba(200,16,46,0.18); }
+        .nav-container { display: flex; align-items: center; padding: 0 18px; gap: 16px; min-height: 56px; flex-wrap: nowrap; overflow: visible; }
+        .navbar-brand { display: flex; align-items: center; gap: 10px; color: #fff !important; text-decoration: none; font-weight: 800; letter-spacing: 0.5px; font-size: 1rem; flex-shrink: 0; }
+        .navbar-brand img.brand-escudo { width: 36px; height: 36px; background: #fff; border-radius: 50%; padding: 2px; box-shadow: 0 4px 10px rgba(0,0,0,0.18); object-fit: contain; }
+        .navbar-brand .brand-info { display: flex; flex-direction: column; line-height: 1.1; }
+        .navbar-brand .brand-info .brand-name { font-size: 0.92rem; }
+        .navbar-brand .brand-info .brand-sub { font-size: 0.66rem; opacity: 0.85; }
+        .top-nav .nav { display: flex; list-style: none; margin: 0; padding: 0; gap: 1px; flex: 1; justify-content: center; flex-wrap: nowrap; overflow: visible; }
+        .top-nav .nav-link { color: #fff !important; padding: 18px 9px; display: flex; align-items: center; text-decoration: none; font-weight: 500; font-size: 0.74rem; border: none !important; white-space: nowrap; cursor: pointer; background: transparent; transition: background 0.15s; border-bottom: 3px solid transparent; }
+        .top-nav .nav-link:hover, .top-nav .nav-link.active { background: rgba(255,255,255,0.12); border-bottom-color: var(--cin-gold); }
+        .top-nav .nav-link i { margin-right: 6px; font-size: 0.82rem; }
+        .top-nav .dropdown-menu { background: #fff; border: 1px solid var(--cin-border); border-radius: 10px; box-shadow: 0 14px 36px rgba(0,0,0,0.14); margin-top: 0; min-width: 240px; padding: 6px 0; display: none; position: absolute; top: 100%; left: 0; z-index: 1050; }
+        .top-nav .dropdown-menu.show { display: block !important; }
+        .top-nav .dropdown-item { color: var(--cin-text) !important; padding: 8px 14px; font-weight: 400; font-size: 0.82rem; display: flex; align-items: center; text-decoration: none; border: none; background: transparent; width: 100%; text-align: left; cursor: pointer; transition: all 0.12s; }
+        .top-nav .dropdown-item:hover { background: var(--cin-primary-soft); color: var(--cin-primary) !important; }
+        .top-nav .dropdown-item i { width: 20px; margin-right: 8px; text-align: center; color: var(--cin-primary); font-size: 0.78rem; }
+        .top-nav .dropdown-divider { border-color: var(--cin-border); margin: 4px 0; }
+        .top-nav .dropdown-header { color: var(--cin-muted); font-weight: 700; padding: 6px 14px; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; background: var(--cin-cream); margin: 2px 0; }
+        .top-nav .user-zone { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .top-nav .user-chip { display: flex; align-items: center; gap: 8px; padding: 4px 12px; background: rgba(255,255,255,0.14); border-radius: 999px; font-size: 0.82rem; }
+        .top-nav .user-chip .avatar { width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--cin-primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.76rem; }
+        .top-nav .user-chip .uname { font-size: 0.76rem; font-weight: 600; }
+        .top-nav .btn-logout { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.22); padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 0.78rem; font-weight: 500; }
+        .top-nav .btn-logout:hover { background: rgba(255,255,255,0.28); color: #fff; }
+        .main-wrap { padding: 22px 22px; max-width: 1500px; margin: 0 auto; }
+        .welcome-card { background: linear-gradient(135deg, var(--cin-primary) 0%, var(--cin-primary-dark) 100%); color: #fff; border-radius: 16px; padding: 22px 26px; margin-bottom: 22px; box-shadow: 0 12px 28px rgba(200,16,46,0.20); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; position: relative; overflow: hidden; }
+        .welcome-card::before { content: ''; position: absolute; top: -30px; right: -30px; width: 160px; height: 160px; background: radial-gradient(circle, var(--cin-gold) 0%, transparent 70%); opacity: 0.22; border-radius: 50%; }
+        .welcome-card h2 { font-size: 1.35rem; font-weight: 700; margin: 0 0 4px; position: relative; }
+        .welcome-card p { font-size: 0.9rem; opacity: 0.92; margin: 0; position: relative; }
+        .welcome-card .badge-num { background: rgba(255,255,255,0.18); padding: 8px 14px; border-radius: 10px; font-size: 0.8rem; position: relative; border: 1px solid rgba(255,255,255,0.22); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 22px; }
+        .stat-card { background: var(--cin-card); border-radius: 12px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); border: 1px solid var(--cin-border); display: flex; align-items: center; gap: 12px; transition: all 0.2s; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(200,16,46,0.08); }
+        .stat-card .stat-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+        .bg-red { background: var(--cin-primary-soft); color: var(--cin-primary); }
+        .bg-gold { background: rgba(245,197,24,0.15); color: #B8860B; }
+        .bg-blue { background: rgba(0,51,141,0.10); color: var(--cin-blue); }
+        .bg-green { background: rgba(34,197,94,0.12); color: #15803d; }
+        .stat-card .stat-num { font-size: 1.5rem; font-weight: 800; line-height: 1; color: var(--cin-text); }
+        .stat-card .stat-lbl { font-size: 0.74rem; color: var(--cin-muted); margin-top: 3px; }
+        .section-title { display: flex; align-items: center; gap: 8px; font-size: 0.98rem; font-weight: 700; color: var(--cin-text); margin: 0 0 12px; }
+        .section-title i { color: var(--cin-primary); }
+        .section-title::after { content: ''; flex: 1; height: 1px; background: var(--cin-border); }
+        .module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+        .module-card { background: var(--cin-card); border: 1px solid var(--cin-border); border-radius: 11px; padding: 16px; text-decoration: none; color: inherit; transition: all 0.2s; display: flex; flex-direction: column; gap: 8px; }
+        .module-card:hover { transform: translateY(-2px); border-color: rgba(200,16,46,0.30); box-shadow: 0 10px 22px rgba(200,16,46,0.10); }
+        .module-card .module-icon { width: 38px; height: 38px; border-radius: 9px; background: var(--cin-primary-soft); color: var(--cin-primary); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+        .module-card h3 { font-size: 0.86rem; font-weight: 700; margin: 0; color: var(--cin-text); }
+        .module-card p { font-size: 0.74rem; color: var(--cin-muted); margin: 0; }
+        .content-wrap { background: #fff; border: 1px solid var(--cin-border); border-radius: 12px; overflow: hidden; min-height: calc(100vh - 180px); }
+        .content-frame { width: 100%; height: calc(100vh - 180px); border: none; background: #fff; }
+        .loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.85); display: none; align-items: center; justify-content: center; z-index: 2000; }
+        .loading-overlay .spinner { border: 4px solid var(--cin-border); border-top-color: var(--cin-primary); border-radius: 50%; width: 44px; height: 44px; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+<nav class="top-nav">
+    <div class="nav-container">
+        <a class="navbar-brand" href="psicologo_dashboard.php" onclick="showDashboard(); return false;">
+            <img src="assets/img/escudo.jpg" alt="Escudo" class="brand-escudo" onerror="this.style.display='none'">
+            <div class="brand-info"><span class="brand-name">CIN</span><span class="brand-sub"><?php echo $user_name; ?></span></div>
+        </a>
+        <ul class="nav">
+            <li class="nav-item"><a class="nav-link active" href="#" onclick="showDashboard(); return false;"><i class="fas fa-home"></i> Inicio</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" onclick="loadPage('psicologo/agenda.php'); return false;"><i class="fas fa-calendar-alt"></i> Agenda</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" onclick="loadPage('psicologo/remisiones.php'); return false;"><i class="fas fa-comments"></i> Remisiones</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" onclick="loadPage('psicologo/historia_clinica.php'); return false;"><i class="fas fa-file-medical"></i> Historia Clínica</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" onclick="loadPage('psicologo/seguimiento.php'); return false;"><i class="fas fa-chart-line"></i> Seguimiento</a></li>
+            <li class="nav-item"><a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false"><i class="fas fa-universal-access"></i> PIAR</a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#" onclick="loadPage('psicologo/piar_listar.php'); return false;"><i class="fas fa-circle"></i> Lista PIAR</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="loadPage('admin/psicologia/piar/gestion_piar.php?vista=listar'); return false;"><i class="fas fa-circle"></i> Gestión PIAR</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="loadPage('admin/psicologia/piar/piar_anexo1.php?piar_id=1'); return false;"><i class="fas fa-circle"></i> Anexo 1</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="loadPage('admin/psicologia/piar/seguimiento.php?piar_id=1'); return false;"><i class="fas fa-circle"></i> Seguimiento PIAR</a></li>
+                </ul>
+            </li>
+            <li class="nav-item"><a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false"><i class="fas fa-file-alt"></i> Informes</a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#" onclick="loadPage('admin/psicologia/reportes_docentes.php'); return false;"><i class="fas fa-circle"></i> Reportes a Docentes</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="loadPage('admin/psicologia/informe_integral.php'); return false;"><i class="fas fa-circle"></i> Informe Integral</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="loadPage('admin/psicologia/auditoria_psicologia.php'); return false;"><i class="fas fa-circle"></i> Auditoría</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="loadPage('admin/informes/estadisticas_psicologia.php'); return false;"><i class="fas fa-circle"></i> Estadísticas</a></li>
+                </ul>
+            </li>
+        </ul>
+        <div class="user-zone">
+        <a href="logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Salir</a>
+        </div>
+    </div>
+</nav>
+
+<div class="main-wrap">
+    <div id="dashboardContent">
+        <div class="welcome-card">
+            <div><h2>Bienvenido, <?php echo $user_name; ?> 👋</h2><p>Panel de Orientación Escolar · CIN</p></div>
+            <div class="badge-num"><i class="fas fa-calendar me-1"></i> <?php echo date('d/m/Y'); ?></div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon bg-red"><i class="fas fa-comments"></i></div><div><div class="stat-num"><?php echo $remisiones; ?></div><div class="stat-lbl">Remisiones</div></div></div>
+            <div class="stat-card"><div class="stat-icon bg-blue"><i class="fas fa-file-medical"></i></div><div><div class="stat-num"><?php echo $historias; ?></div><div class="stat-lbl">Historias clínicas</div></div></div>
+            <div class="stat-card"><div class="stat-icon bg-gold"><i class="fas fa-chart-line"></i></div><div><div class="stat-num"><?php echo $seguimientos; ?></div><div class="stat-lbl">Seguimientos</div></div></div>
+            <div class="stat-card"><div class="stat-icon bg-green"><i class="fas fa-universal-access"></i></div><div><div class="stat-num"><?php echo $piar_activos; ?></div><div class="stat-lbl">PIAR activos</div></div></div>
+        </div>
+        <div class="section-title"><i class="fas fa-th-large"></i> Accesos Rápidos</div>
+        <div class="module-grid">
+            <a href="#" onclick="loadPage('psicologo/agenda.php'); return false;" class="module-card"><div class="module-icon"><i class="fas fa-calendar-alt"></i></div><h3>Agenda</h3><p>Citas y atenciones.</p></a>
+            <a href="#" onclick="loadPage('psicologo/remisiones.php'); return false;" class="module-card"><div class="module-icon"><i class="fas fa-comments"></i></div><h3>Remisiones</h3><p>Internas y externas.</p></a>
+            <a href="#" onclick="loadPage('psicologo/historia_clinica.php'); return false;" class="module-card"><div class="module-icon"><i class="fas fa-file-medical"></i></div><h3>Historia Clínica</h3><p>Registros de estudiantes.</p></a>
+            <a href="#" onclick="loadPage('psicologo/seguimiento.php'); return false;" class="module-card"><div class="module-icon"><i class="fas fa-chart-line"></i></div><h3>Seguimiento</h3><p>Casos y procesos.</p></a>
+            <a href="#" onclick="loadPage('psicologo/piar_listar.php'); return false;" class="module-card"><div class="module-icon"><i class="fas fa-universal-access"></i></div><h3>Lista PIAR</h3><p>Estudiantes con PIAR.</p></a>
+            <a href="#" onclick="loadPage('admin/psicologia/piar/gestion_piar.php?vista=listar'); return false;" class="module-card"><div class="module-icon"><i class="fas fa-file-medical"></i></div><h3>Gestión PIAR</h3><p>Anexos MEN Colombia.</p></a>
+            <a href="#" onclick="loadPage('admin/psicologia/reportes_docentes.php'); return false;" class="module-card"><div class="module-icon"><i class="fas fa-file-alt"></i></div><h3>Reportes</h3><p>Comunicación.</p></a>
+            <a href="#" onclick="loadPage('admin/psicologia/auditoria_psicologia.php'); return false;" class="module-card"><div class="module-icon"><i class="fas fa-history"></i></div><h3>Auditoría</h3><p>Registro de accesos.</p></a>
+        </div>
+    </div>
+    <div id="contentWrap" class="content-wrap" style="display:none;">
+        <iframe name="contentFrame" id="contentFrame" class="content-frame"></iframe>
+    </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div></div>
+<script>
+function showDashboard() {
+    document.getElementById('dashboardContent').style.display = 'block';
+    document.getElementById('contentWrap').style.display = 'none';
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+}
+function loadPage(url) {
+    if (!url || url === '#') return;
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    const iframe = document.getElementById('contentFrame');
+    iframe.onload = function() { document.getElementById('loadingOverlay').style.display = 'none'; };
+    iframe.src = url;
+    document.getElementById('dashboardContent').style.display = 'none';
+    document.getElementById('contentWrap').style.display = 'block';
+    return false;
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
